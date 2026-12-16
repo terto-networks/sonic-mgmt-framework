@@ -1,0 +1,24 @@
+name: klish-xml-check
+
+on:
+  pull_request:
+    paths:
+      - 'CLI/clitree/cli-xml/tertoos/**'
+      - '.github/workflows/klish-xml-check.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'CLI/clitree/cli-xml/tertoos/**'
+
+permissions:
+  contents: read
+
+jobs:
+  config-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Self-test of the checker
+        run: python3 -m unittest discover -s CLI/clitree/cli-xml/tertoos/tests -p 'test_*.py' -v
+      - name: Every command that opens a configuration session checks the role
+        run: python3 CLI/clitree/cli-xml/tertoos/tests/check_config_gate.py

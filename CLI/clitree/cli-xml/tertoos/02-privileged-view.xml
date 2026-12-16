@@ -39,7 +39,7 @@
     <COMMAND name="configure exclusive" access="netadmin"
              help="Configure with exclusive lock"
              view="config-view">
-      <ACTION>tertoos-cli candidate begin --exclusive</ACTION>
+      <ACTION>tertoos-cli gate netadmin &amp;&amp; tertoos-cli candidate begin --exclusive</ACTION>
     </COMMAND>
 
     <!-- Show family -->
