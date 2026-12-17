@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  TertoOS — SSH server (S12). DEVICE_METADATA.localhost.ssh-* + SSH_SERVER
-  table (sonic-utilities consume).
+  TertoOS — SSH server (S12).
+    ssh server port <p>    → SSH_SERVER|POLICIES ports=<p> (sonic-ssh-server.yang)
+    no ssh server port     → remove o leaf = padrao 22
     ssh server v2          → DEVICE_METADATA|localhost ssh_protocol_version=2
-    ssh server port <p>    → DEVICE_METADATA|localhost ssh_port
     ssh server vrf <name>  → DEVICE_METADATA|localhost ssh_vrf
+
+  Porta (issue tertoos#492): o cfgd grava /etc/ssh/sshd_config.d/10-tertoos-port.conf
+  e da `systemctl reload ssh` (SIGHUP): as sessoes abertas, inclusive a que deu
+  o commit, NAO caem. O mesmo valor entra no firewall de gerencia e na ACL de
+  control-plane (`service ssh`). O commit recusa porta de outro servico da caixa
+  (validate_ssh_port.go no tertoos-cli). Mudanca remota: `commit confirmed <min>`,
+  abrir uma sessao NOVA na porta nova e so entao `commit` (sem confirmar, o
+  rollback automatico volta a porta antiga).
 -->
 <CLISH_MODULE
     xmlns="http://www.dellemc.com/sonic/XMLSchema"
@@ -15,9 +23,13 @@
     <COMMAND name="ssh server v2" help="Enable SSH protocol v2">
       <ACTION>tertoos-cli candidate set ssh/protocol_version 2</ACTION>
     </COMMAND>
-    <COMMAND name="ssh server port" help="SSH listen port">
-      <PARAM name="port" help="TCP port 1..65535" ptype="TERTOOS_RANGE_1_65535"/>
+    <COMMAND name="ssh server port"
+             help="SSH listen port (default 22; open sessions stay up). Remotely: 'commit confirmed &lt;min&gt;', log in again on the new port, then 'commit'">
+      <PARAM name="port" help="TCP port 1..65535, not used by another service of this device" ptype="TERTOOS_RANGE_1_65535"/>
       <ACTION>tertoos-cli candidate set ssh/port ${port}</ACTION>
+    </COMMAND>
+    <COMMAND name="no ssh server port" help="Restore the default SSH listen port (22)">
+      <ACTION>tertoos-cli candidate delete ssh/port</ACTION>
     </COMMAND>
     <COMMAND name="ssh server vrf" help="VRF for SSH server">
       <PARAM name="vrf" help="VRF name" ptype="TERTOOS_VRF_NAME"/>

@@ -922,8 +922,12 @@
     <COMMAND name="show telemetry" help="Telemetry/gNMI status">
       <ACTION>systemctl is-active telemetry &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "Telemetry/gNMI: running" || echo "Telemetry/gNMI: not running"</ACTION>
     </COMMAND>
-    <COMMAND name="show ssh server" help="SSH server config">
-      <ACTION>grep -E '^(Port|PermitRootLogin|Protocol)' /etc/ssh/sshd_config 2&gt;/dev/null</ACTION>
+    <!-- Porta EFETIVA (issue #492): o sshd_config principal faz Include dos
+         drop-ins na 1a linha; a porta vem do 10-tertoos-port.conf do cfgd
+         (`ssh server port`). Sem nenhuma linha Port = padrao 22. Os arquivos sao
+         0644: nao precisa de sudo (o `sshd -T` precisaria de root). -->
+    <COMMAND name="show ssh server" help="SSH server config (effective listen port, root login, tunnel policy)">
+      <ACTION>ports=$(cat /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2&gt;/dev/null | sed -n 's/^[[:space:]]*Port[[:space:]][[:space:]]*\([0-9][0-9]*\)[[:space:]]*$/\1/p' | sort -n -u | tr '\n' ' ' | sed 's/ $//'); [ -n "$ports" ] || ports="22 (default)"; echo "Listen port: $ports"; grep -hE '^(PermitRootLogin|Protocol)' /etc/ssh/sshd_config.d/*.conf /etc/ssh/sshd_config 2&gt;/dev/null | head -n 2; if [ -f /etc/ssh/sshd_config.d/20-tertoos-forwarding.conf ]; then echo "SSH tunnels (port forwarding, agent, X11): admin and secadmin only"; else echo "SSH tunnels: not restricted (image without the forwarding policy)"; fi</ACTION>
     </COMMAND>
     <!-- Chaves SSH de host POR EQUIPAMENTO (2026-09-30): geradas no 1o boot pelo
          tos-ssh-hostkeys.service e guardadas em /data/etc/ssh (compartilhado A/B).
