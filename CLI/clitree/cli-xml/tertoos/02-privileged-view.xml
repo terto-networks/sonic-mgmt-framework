@@ -65,6 +65,9 @@
     <COMMAND name="show image known-hosts" help="Show the saved host keys of SFTP/SCP servers used by image install">
       <ACTION>sudo /usr/bin/tertoos-cli image known-hosts list</ACTION>
     </COMMAND>
+    <COMMAND name="show image recovery" help="Show the Recovery image on the boot partition (version, sha256, U-Boot variable)">
+      <ACTION>sudo /usr/bin/tertoos-cli image recovery show</ACTION>
+    </COMMAND>
     <COMMAND name="show running-config"
              help="Show running configuration (committed)">
       <ACTION>tertoos-cli show running</ACTION>
@@ -1121,6 +1124,30 @@
     <COMMAND name="image verify" help="Verify a bundle's detached signature">
       <PARAM name="path" help="Local bundle path" ptype="STRING"/>
       <ACTION>tertoos-cli image verify ${path}</ACTION>
+    </COMMAND>
+
+    <!-- Recovery residente: tos-recovery.itb na BOOT (/dev/mmcblk0p1) + variavel
+         `recovery` do U-Boot (terto-networks/tertoos#503). O install confere
+         assinatura (mesma cadeia do .tos), sha256 e FIT antes de montar a BOOT,
+         troca o arquivo de forma atomica e NAO reinicia nem mexe nos slots A/B. -->
+    <COMMAND name="image recovery" help="Show the Recovery image on the boot partition">
+      <ACTION>sudo /usr/bin/tertoos-cli image recovery show</ACTION>
+    </COMMAND>
+    <COMMAND name="image recovery show" help="Show the Recovery image on the boot partition (version, sha256, U-Boot variable)">
+      <ACTION>sudo /usr/bin/tertoos-cli image recovery show</ACTION>
+    </COMMAND>
+    <COMMAND name="image recovery install" help="Install or update the Recovery image (signed .itb, atomic swap, no reboot)">
+      <PARAM name="url" help="https://.../tos-recovery.itb | sftp://user@server/path/tos-recovery.itb | scp://user@server/path/tos-recovery.itb | /path/tos-recovery.itb" ptype="STRING"/>
+      <PARAM name="cert" help="Verify the signature against this certificate (refused on release images)" ptype="SUBCOMMAND" mode="subcommand" optional="true">
+        <PARAM name="cert_path" help="Certificate (.pem) or directory of certificates" ptype="STRING"/>
+      </PARAM>
+      <PARAM name="opt" help="Skip the signature check (needs url.sha256; refused on release images)" ptype="SUBCOMMAND" mode="subcommand" value="no-verify" optional="true"/>
+      <ACTION>
+        set -- image recovery install '${url}'&#xA;
+        if [ -n "${cert_path}" ]; then set -- "$@" cert '${cert_path}'; fi&#xA;
+        if [ "${opt}" = "no-verify" ]; then set -- "$@" no-verify; fi&#xA;
+        sudo /usr/bin/tertoos-cli "$@"&#xA;
+      </ACTION>
     </COMMAND>
 
     <!-- Patches cumulativos sobre a imagem rodando (TOS-PATCH-001, F1: install/list/
