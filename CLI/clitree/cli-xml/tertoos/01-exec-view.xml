@@ -52,6 +52,9 @@
     <COMMAND name="show image known-hosts" help="Show the saved host keys of SFTP/SCP servers used by image install">
       <ACTION>sudo /usr/bin/tertoos-cli image known-hosts list</ACTION>
     </COMMAND>
+    <COMMAND name="show image recovery" help="Show the Recovery image on the boot partition (version, sha256, U-Boot variable)">
+      <ACTION>sudo /usr/bin/tertoos-cli image recovery show</ACTION>
+    </COMMAND>
     <COMMAND name="show clock" help="Show current system time (time, timezone, NTP sync)">
       <ACTION>/usr/bin/tertoos-cli clock show</ACTION>
     </COMMAND>
