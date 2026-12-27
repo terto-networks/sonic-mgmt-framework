@@ -759,6 +759,18 @@
       <ACTION>tertoos-cli reload force</ACTION>
     </COMMAND>
 
+    <!-- tertoos#527: `reboot` NAO reinicia (de proposito). No ZX530S/CTC7132 um
+         reboot cru do Linux ja' CONGELOU a caixa ("Reboot failed, System
+         halted"; so' power-cycle no local). O unico reinicio seguro e' o
+         `reload confirm` (tertoos-cli reload force -> watchdog SP805). Quem digita
+         "reboot" por habito recebe a instrucao certa e nada acontece. Aberto a
+         todos (sem access=): so' imprime. O ACTION so' pode ter echo (guarda em
+         scripts/test_reboot_guard.py). -->
+    <COMMAND name="reboot" help="Not supported: restart this switch with 'reload confirm'">
+      <PARAM name="args" help="Ignored" ptype="STRING" optional="true"/>
+      <ACTION>echo "% 'reboot' is not supported on this switch. To restart it, run: reload confirm"</ACTION>
+    </COMMAND>
+
     <!-- RBAC: factory reset e' destrutivo → access="sysadmin" (so' admin ve/roda).
          Defesa em profundidade no tertoos-cli (rbac.Require(RoleAdmin)).
          DOIS TOKENS (como `reload confirm`): `reset configuration [keep-management]`
