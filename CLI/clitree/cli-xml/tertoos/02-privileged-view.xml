@@ -679,8 +679,12 @@
     <COMMAND name="show memory summary" help="Memory summary">
       <ACTION>cat /proc/meminfo 2&gt;/dev/null | head -20</ACTION>
     </COMMAND>
-    <COMMAND name="show watchdog" help="Watchdog status">
-      <ACTION>systemctl is-active sonic-watchdog &gt;/dev/null 2&gt;&amp;1 &amp;&amp; echo "Hardware watchdog: running" || echo "Hardware watchdog: not running"</ACTION>
+    <!-- tertoos#527 (b): estado REAL do caminho de reinicio (watchdog SP805 +
+         restart handler ctc_wdt_restart), lido do sysfs pelo tertoos-cli. O
+         action antigo olhava o servico sonic-watchdog, que nao existe no Lite,
+         e dizia "not running" numa caixa saudavel. -->
+    <COMMAND name="show watchdog" help="Restart path status (hardware watchdog and restart handler)">
+      <ACTION>/usr/bin/tertoos-cli watchdog show</ACTION>
     </COMMAND>
     <COMMAND name="show users" help="Logged-in users">
       <ACTION>who 2&gt;/dev/null</ACTION>
