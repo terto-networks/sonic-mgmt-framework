@@ -33,6 +33,13 @@
       <ACTION builtin="clish_close"/>
     </COMMAND>
 
+    <!-- tertoos#527: `reboot` NAO reinicia; so' ensina o caminho seguro
+         (enable + reload confirm). Ver o comentario na privileged-view. -->
+    <COMMAND name="reboot" help="Not supported: restart this switch with 'enable' and 'reload confirm'">
+      <PARAM name="args" help="Ignored" ptype="STRING" optional="true"/>
+      <ACTION>echo "% 'reboot' is not supported on this switch. To restart it, run: enable, then: reload confirm"</ACTION>
+    </COMMAND>
+
     <COMMAND name="show" help="Display operational state"/>
     <COMMAND name="show version" help="Show TertoOS version">
       <ACTION>tertoos-cli show version</ACTION>
